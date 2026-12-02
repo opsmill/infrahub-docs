@@ -34,6 +34,9 @@ https://.*.googleapis.com/.*
 https://twitter.com
 https://x.com
 https://linkedin.com
+# YouTube channel pages fail lychee with "HTTP/2 protocol error", from CI runners
+# and locally, although the page loads in a browser
+^https://www\.youtube\.com/@
 
 # URLs that commonly have rate limiting
 https://registry.npmjs.org
