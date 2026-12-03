@@ -428,27 +428,6 @@ export const labs: Lab[] = [
     status: 'retired',
   },
   {
-    id: 'network-testing-nuts',
-    title: 'Network Testing with NUTS',
-    description:
-      'Use Infrahub as the source for Network Unit Testing System tests, run them against a containerlab network, and visualise results in Grafana.',
-    durationMinutes: 60,
-    level: 'Intermediate',
-    topics: ['testing'],
-    trackUrl: `${INSTRUQT_TRACKS}/urs-workshop-ac3`,
-    inviteUrl: 'https://play.instruqt.com/opsmill/invite/yn4xm8akfgns',
-    overview:
-      'An AutoCon3 workshop on the INPG stack: Infrahub, NUTS, Prometheus and Grafana. Infrahub supplies the intent, the Network Unit Testing System turns it into tests for every device, and the results are visualised rather than read off a terminal. The aim is continuous network testing instead of the manual testing still common in practice.',
-    whatYouWillLearn: [
-      'Generate the artifacts containerlab and NUTS need, straight from Infrahub',
-      'Start a virtual network and run the generated tests against it',
-      'Push test results to Prometheus and visualise them in Grafana',
-    ],
-    prerequisites: 'Basic Infrahub knowledge. Familiarity with containerlab and Prometheus helps.',
-    owner: { name: 'Urs Baumann and Steinn Bjarnarson' },
-    status: 'active',
-  },
-  {
     id: 'modern-network-observability',
     title: 'Modern Network Observability',
     description:
@@ -550,6 +529,6 @@ export const sections: Section[] = [
     title: 'Community and partner labs',
     description:
       'Labs built by partners and community members that use Infrahub alongside their own tools. OpsMill hosts them on Instruqt but does not author or support the content, so questions about a lab go to its owner.',
-    labIds: ['ibm-low-code-orchestration', 'network-testing-nuts', 'modern-network-observability'],
+    labIds: ['ibm-low-code-orchestration','modern-network-observability'],
   },
 ];
