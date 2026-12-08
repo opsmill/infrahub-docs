@@ -216,8 +216,15 @@ uv run invoke sandbox-setup
 | `SEMAPHORE_ADMIN` | `admin` | Semaphore administrator login |
 | `SEMAPHORE_ADMIN_PASSWORD` | not set | Semaphore administrator password. Required when `SEMAPHORE_URL` is set. `invoke init` uses `semaphore` for the local container |
 | `SEMAPHORE_PLAYBOOK_PATH` | `/opt/semaphore/playbooks` | Folder of the playbooks in the Semaphore container |
+| `SEMAPHORE_INFRAHUB_ADDRESS` | not set | Infrahub address that the playbooks use, as Semaphore reaches it. Set it together with `SEMAPHORE_INFRAHUB_API_TOKEN` |
+| `SEMAPHORE_INFRAHUB_API_TOKEN` | not set | API token that the playbooks use. Read access is enough. Every user of the Semaphore project can read it, so use a token that may be shown, such as the published token of a sandbox visitor login. Set it together with `SEMAPHORE_INFRAHUB_ADDRESS` |
 
-Run Semaphore from its published image, described above: it holds the playbooks. The playbooks read the Infrahub address and token from the `INFRAHUB_ADDRESS` and `INFRAHUB_API_TOKEN` variables that Semaphore passes to them. The image does not set these: set both variables on the Semaphore container, and set `SEMAPHORE_FORWARDED_ENV_VARS` to `["INFRAHUB_ADDRESS","INFRAHUB_API_TOKEN"]`, as `docker-compose.override.yml` does for the local container.
+Run Semaphore from its published image, described above: it holds the playbooks. The playbooks read the Infrahub address and token from the `INFRAHUB_ADDRESS` and `INFRAHUB_API_TOKEN` variables that Semaphore passes to them. The image does not set these. Give them to Semaphore in one of two ways:
+
+- Set `SEMAPHORE_INFRAHUB_ADDRESS` and `SEMAPHORE_INFRAHUB_API_TOKEN` when you run `sandbox-setup`. It writes them into the "Infrahub" environment of the Semaphore project, and running it again writes the current values. Use this when the token is made after Semaphore starts, as in a public sandbox.
+- Set both variables on the Semaphore container, and set `SEMAPHORE_FORWARDED_ENV_VARS` to `["INFRAHUB_ADDRESS","INFRAHUB_API_TOKEN"]`, as `docker-compose.override.yml` does for the local container.
+
+When both are set, the values of the "Infrahub" environment win, because Semaphore adds them after the variables of the container. Running `sandbox-setup` without the two variables switches the Deploy template back to the "Empty" environment.
 
 ## Verify your installation
 
