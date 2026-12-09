@@ -223,34 +223,9 @@ The extension activates when:
 
 ### YAML Validation
 
-Files matching these patterns receive schema validation:
+The extension validates the YAML files (`.yml` and `.yaml`) under the `schemaDirectory` folder against the Infrahub schema (`https://schema.infrahub.app/infrahub/schema/latest.json`). It registers these files with the YAML extension (`redhat.vscode-yaml`) and does not write a `yaml.schemas` setting. YAML files outside `schemaDirectory` are not validated against the Infrahub schema.
 
-```json
-"yamlValidation": [
-  {
-    "fileMatch": [
-      "models/**/*.yml",
-      "models/**/*.yaml",
-      "schemas/**/*.yml",
-      "schemas/**/*.yaml"
-    ],
-    "url": "https://schema.infrahub.app/infrahub/schema/latest.json"
-  }
-]
-```
-
-These patterns are fixed in the extension manifest. VS Code does not let these patterns follow a setting, so they do not change when you set `schemaDirectory`. If your schema files are in another directory, add that directory to the `yaml.schemas` setting of the YAML extension to get validation in those files:
-
-```json
-{
-  "yaml.schemas": {
-    "https://schema.infrahub.app/infrahub/schema/latest.json": [
-      "infrastructure/schemas/**/*.yml",
-      "infrastructure/schemas/**/*.yaml"
-    ]
-  }
-}
-```
+When you change `schemaDirectory`, validation and the Infrahub Schema view follow the new folder without a reload. A file that is already open is validated again the next time you edit it.
 
 ## Language Features
 

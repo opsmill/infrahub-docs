@@ -67,21 +67,15 @@ Validation occurs at multiple points:
 
 ### Validation Scope
 
-The extension validates files based on location:
-
-```yaml
-# Automatically validated directories
-models/        # Infrastructure models
-schemas/       # Schema definitions
-```
-
-These directories are configured through:
+The extension validates the YAML files under the folder set in `schemaDirectory` (default `schemas`), and no other files:
 
 ```json
 {
   "infrahub-vscode.schemaDirectory": "schemas"
 }
 ```
+
+When you change this setting, validation follows the new folder without a reload. To validate schema files in another folder as well, add it to the `yaml.schemas` setting as shown in [Validation Settings](#validation-settings).
 
 ## YAML Intelligence Features
 
@@ -347,8 +341,7 @@ Configure validation behavior:
 {
   "yaml.schemas": {
     "https://schema.infrahub.app/infrahub/schema/latest.json": [
-      "schemas/**/*.yml",
-      "models/**/*.yaml"
+      "extra-schemas/**/*.yml"
     ]
   },
   "yaml.validate": true,
