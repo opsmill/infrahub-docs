@@ -239,6 +239,19 @@ Files matching these patterns receive schema validation:
 ]
 ```
 
+These patterns are fixed in the extension manifest. VS Code does not let these patterns follow a setting, so they do not change when you set `schemaDirectory`. If your schema files are in another directory, add that directory to the `yaml.schemas` setting of the YAML extension to get validation in those files:
+
+```json
+{
+  "yaml.schemas": {
+    "https://schema.infrahub.app/infrahub/schema/latest.json": [
+      "infrastructure/schemas/**/*.yml",
+      "infrastructure/schemas/**/*.yaml"
+    ]
+  }
+}
+```
+
 ## Language Features
 
 ### Definition Provider
