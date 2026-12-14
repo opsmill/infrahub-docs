@@ -216,6 +216,79 @@ export const labs: Lab[] = [
     status: 'active',
   },
 
+  // --- Infrahub Git integration -------------------------------------------
+  // Written from the track.yml and challenge assignments in
+  // opsmill/infrahub-instruqt PR #103. Durations are the sum of the challenge
+  // time limits. The track.yml time limit (120 minutes) is the sandbox limit,
+  // not the expected time. Add each `inviteUrl` once the tracks are live on
+  // Instruqt.
+  {
+    id: 'git-read-only',
+    title: 'Infrahub Git Integration 1: Read-Only Repository',
+    description:
+      'Connect a read-only repository, develop a change on a Git feature branch, import each commit when you choose, and merge it in Git and in Infrahub.',
+    durationMinutes: 52,
+    level: 'Intermediate',
+    topics: ['automation', 'config-rendering'],
+    trackUrl: `${INSTRUQT_TRACKS}/infrahub-git-read-only`,
+    overview:
+      'The first lab of the Infrahub Git integration series, on the OtterNet network of three sites and 14 devices. You connect the Git repository to Infrahub as a read-only repository that follows the Git branch develop. You then add a syslog server to each site on a Git feature branch, and render it in the router configurations. A read-only repository imports nothing until you ask: you change its ref on an Infrahub branch, or click Import latest commit. The change passes two reviews: a pull request in Git and a Proposed Change in Infrahub.',
+    whatYouWillLearn: [
+      'Connect a read-only repository that follows one Git branch, and view the checks and transforms it brings in',
+      'Point the repository ref on an Infrahub branch at a Git feature branch, while main keeps following develop',
+      'Import a new commit by hand with Check remote now and Import latest commit',
+      'Review the file diff and the changed router configurations in a Proposed Change',
+      'Point the Infrahub branch back at develop before the merge, so main keeps the right ref',
+      'Merge the change with a pull request in Git and a Proposed Change in Infrahub',
+    ],
+    prerequisites: 'Know Infrahub branches, Proposed Changes and basic Git commands.',
+    status: 'active',
+  },
+  {
+    id: 'git-read-write',
+    title: 'Infrahub Git Integration 2: Read-Write Repository',
+    description:
+      'Push a Git feature branch and view Infrahub import it on its own, iterate in an open Proposed Change, and view Infrahub push the merge to Git.',
+    durationMinutes: 40,
+    level: 'Intermediate',
+    topics: ['automation', 'config-rendering'],
+    trackUrl: `${INSTRUQT_TRACKS}/infrahub-git-read-write`,
+    overview:
+      'The second lab of the Infrahub Git integration series. It starts where the first lab ends, so you can also start here. The repository is now a read-write repository. You add an NTP pool to each site on a Git feature branch. Infrahub creates the Infrahub branch and imports every push, for each Git branch that matches its import filter. You iterate in an open Proposed Change and merge it in Infrahub only. Infrahub then pushes the merge to Git. The lab ends with a comparison of the read-only and read-write cycles.',
+    whatYouWillLearn: [
+      'View the import filter that decides which Git branches Infrahub imports',
+      'Push a Git feature branch and view Infrahub create the Infrahub branch and import it',
+      'Open a Proposed Change early, push a second commit, and view the router configurations change',
+      'Run the checks of an open Proposed Change again with Retry all, because a push does not run them',
+      'Merge in Infrahub and view the merge in Git develop, with no pull request',
+      'Compare who creates branches, imports pushes and merges into Git in each repository type',
+    ],
+    prerequisites: 'Know Infrahub branches, Proposed Changes and basic Git commands.',
+    status: 'active',
+  },
+  {
+    id: 'git-promotion',
+    title: 'Infrahub Git Integration 3: Promote Changes to Production',
+    description:
+      'Promote three features from a develop Infrahub instance to a production instance with one Git promotion branch and one Proposed Change.',
+    durationMinutes: 35,
+    level: 'Intermediate',
+    topics: ['automation'],
+    trackUrl: `${INSTRUQT_TRACKS}/infrahub-git-promotion`,
+    overview:
+      'The closing lab of the Infrahub Git integration series. It starts where the second lab ends, so you can also start here. You work with two Infrahub instances that share one Git repository. Infrahub Dev follows Git develop and imports feature branches. Infrahub Prod follows Git production and imports promotion branches. You create one promotion branch in Git from develop, which carries three features. Only Infrahub Prod imports it. You review the schema, files, data and router configurations in one Proposed Change on Infrahub Prod, and merge it.',
+    whatYouWillLearn: [
+      'Compare two Infrahub instances that follow different Git branches of one repository',
+      'Create a promotion branch in Git that holds what develop holds at that moment',
+      'View how the import filter of each instance decides which instance imports a branch',
+      'Review the schema, file, data and router configuration changes of a promotion in one Proposed Change',
+      'Merge the promotion and view Git production and Infrahub Prod follow',
+      'Give every promotion branch a new name, so an old branch name cannot bring back an old commit',
+    ],
+    prerequisites: 'Know Infrahub branches, Proposed Changes and basic Git commands.',
+    status: 'active',
+  },
+
   // --- Infrahub and Arista AVD Workshop -----------------------------------
   // Written from the track descriptions and challenges in the Instruqt manage
   // view (opsmill org, read 2026-11-27). Durations are the Instruqt track time
@@ -481,6 +554,26 @@ export const sections: Section[] = [
       'Reaching Infrahub programmatically through infrahubctl and the Python SDK',
     ],
     prerequisites: 'No prior experience with Infrahub required.',
+  },
+  {
+    kind: 'track',
+    id: 'infrahub-git-integration',
+    title: 'Infrahub Git Integration',
+    description:
+      'Take changes from Git into Infrahub with a read-only and a read-write repository, then promote them from a develop instance to a production instance. Each lab starts where the previous one ends, so you can start with any of them.',
+    labIds: ['git-read-only', 'git-read-write', 'git-promotion'],
+    overview:
+      'A series on how Infrahub works with a Git repository, on the OtterNet network. In the first lab you develop a change with a read-only repository, and start every import yourself. In the second you develop a change with a read-write repository, which imports your pushes and pushes its merges back to Git. In the third you promote the changes from a develop Infrahub instance to a production instance, through one Git branch and one Proposed Change. The setup of each lab starts where the previous one ends, so you can start with any of them.',
+    whatYouWillLearn: [
+      'Connecting a read-only repository and choosing when Infrahub imports each commit',
+      'Linking an Infrahub branch to a Git branch through the repository ref',
+      'Letting a read-write repository create Infrahub branches, import pushes and push merges to Git',
+      'Reviewing file, data and router configuration changes in a Proposed Change',
+      'Choosing between a read-only and a read-write repository for your review process',
+      'Promoting changes between two Infrahub instances with a Git promotion branch and import filters',
+    ],
+    prerequisites:
+      'Know Infrahub branches, Proposed Changes and basic Git commands. No experience with the Git integration required.',
   },
   {
     kind: 'track',
