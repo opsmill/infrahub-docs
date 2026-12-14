@@ -557,26 +557,6 @@ export const sections: Section[] = [
   },
   {
     kind: 'track',
-    id: 'infrahub-git-integration',
-    title: 'Infrahub Git Integration',
-    description:
-      'Take changes from Git into Infrahub with a read-only and a read-write repository, then promote them from a develop instance to a production instance. Each lab starts where the previous one ends, so you can start with any of them.',
-    labIds: ['git-read-only', 'git-read-write', 'git-promotion'],
-    overview:
-      'A series on how Infrahub works with a Git repository, on the OtterNet network. In the first lab you develop a change with a read-only repository, and start every import yourself. In the second you develop a change with a read-write repository, which imports your pushes and pushes its merges back to Git. In the third you promote the changes from a develop Infrahub instance to a production instance, through one Git branch and one Proposed Change. The setup of each lab starts where the previous one ends, so you can start with any of them.',
-    whatYouWillLearn: [
-      'Connecting a read-only repository and choosing when Infrahub imports each commit',
-      'Linking an Infrahub branch to a Git branch through the repository ref',
-      'Letting a read-write repository create Infrahub branches, import pushes and push merges to Git',
-      'Reviewing file, data and router configuration changes in a Proposed Change',
-      'Choosing between a read-only and a read-write repository for your review process',
-      'Promoting changes between two Infrahub instances with a Git promotion branch and import filters',
-    ],
-    prerequisites:
-      'Know Infrahub branches, Proposed Changes and basic Git commands. No experience with the Git integration required.',
-  },
-  {
-    kind: 'track',
     id: 'infrahub-arista-avd-workshop',
     title: 'Infrahub and Arista AVD Workshop',
     description:
@@ -599,6 +579,26 @@ export const sections: Section[] = [
     description:
       'Self-contained labs on a single topic. Take them in any order, or use one to go deeper on something the track introduced.',
     labIds: ['first-tour', 'schema-deep-dive', 'deploy-first-configuration'],
+  },
+  {
+    kind: 'track',
+    id: 'infrahub-git-integration',
+    title: 'Infrahub Git Integration',
+    description:
+      'Take changes from Git into Infrahub with a read-only and a read-write repository, then promote them from a develop instance to a production instance. Each lab starts where the previous one ends, so you can start with any of them.',
+    labIds: ['git-read-only', 'git-read-write', 'git-promotion'],
+    overview:
+      'A series on how Infrahub works with a Git repository, on the OtterNet network. In the first lab you develop a change with a read-only repository, and start every import yourself. In the second you develop a change with a read-write repository, which imports your pushes and pushes its merges back to Git. In the third you promote the changes from a develop Infrahub instance to a production instance, through one Git branch and one Proposed Change. The setup of each lab starts where the previous one ends, so you can start with any of them.',
+    whatYouWillLearn: [
+      'Connecting a read-only repository and choosing when Infrahub imports each commit',
+      'Linking an Infrahub branch to a Git branch through the repository ref',
+      'Letting a read-write repository create Infrahub branches, import pushes and push merges to Git',
+      'Reviewing file, data and router configuration changes in a Proposed Change',
+      'Choosing between a read-only and a read-write repository for your review process',
+      'Promoting changes between two Infrahub instances with a Git promotion branch and import filters',
+    ],
+    prerequisites:
+      'Know Infrahub branches, Proposed Changes and basic Git commands. No experience with the Git integration required.',
   },
   {
     kind: 'track',
