@@ -8,7 +8,27 @@ This guide walks you through installing and running the Infrahub Exporter on you
 
 Choose one of the following methods to install Infrahub Exporter.
 
-### Using poetry
+### Install from PyPI
+
+Infrahub Exporter is published on [PyPI](https://pypi.org/project/infrahub-exporter/) and supports Python 3.10 to 3.13. Install it with [uv](https://docs.astral.sh/uv/).
+
+1. **Install the package**
+
+```bash
+uv tool install infrahub-exporter
+```
+
+1. **Configure your exporter**
+
+See the [Configuration guide](../guides/configuration.mdx)
+
+1. **Run the exporter**
+
+```bash
+infrahub-exporter --config path/to/config.yml
+```
+
+### Install from source
 
 1. **Clone the repository**
 
@@ -20,7 +40,7 @@ cd infrahub-exporter
 1. **Install dependencies**
 
 ```bash
-poetry install
+uv sync
 ```
 
 1. **Configure your exporter**
@@ -30,7 +50,7 @@ See the [Configuration guide](../guides/configuration.mdx)
 1. **Run the exporter**
 
 ```bash
-poetry run python -m infrahub_exporter --config path/to/config.yml
+uv run infrahub-exporter --config path/to/config.yml
 ```
 
 ### Using docker (recommended)
