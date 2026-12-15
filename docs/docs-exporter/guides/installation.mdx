@@ -77,3 +77,7 @@ docker run \
     depends_on:
       - infrahub-server  # adjust to your Infrahub service name
 ```
+
+## Stopping the exporter
+
+The exporter stops when it receives `SIGTERM` or `SIGINT`, for example from `docker stop`, Kubernetes or Ctrl+C. It stops polling Infrahub, closes the HTTP listener and exits with status 0.

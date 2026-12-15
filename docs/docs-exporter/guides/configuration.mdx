@@ -48,6 +48,10 @@ metrics:
         - role__value: "edge"
 ```
 
+Each kind can appear only once under `metrics.kind`, because each kind produces one metric named `infrahub_<kind>_info`. The exporter does not start when a kind is listed twice, and the error names the duplicated kind. Earlier versions accepted a duplicated kind, but the values of one entry overwrote those of the other. If your configuration lists a kind twice, keep one entry for it.
+
+Earlier versions exported an empty label value for an attribute whose value is `false` or `0`, and for `display_label`. The exporter now exports the value, for example `False`, `0` or the display label of the node. If an alert rule or a dashboard selects one of these labels by its empty value, update it to select the exported value.
+
 These metrics will be available to all configured exporters.
 You can choose one or more exporters:
 
@@ -61,8 +65,21 @@ Configure the Prometheus exporter in your `config.yml` :
 ```yaml
 exporters:
   prometheus:
-    enabled: true   # Pull-based endpoint at /metrics
+    enabled: true            # Export the Infrahub metrics on the metrics endpoint
+    metrics_path: /metrics   # Path of the metrics endpoint (default: /metrics)
+    exporter_metrics: false  # Export the exporter's own status metrics (default: false)
 ```
+
+When the Infrahub server does not respond, the exporter keeps exporting the last values it read, so the Infrahub metrics alone do not show the outage. Set `exporter_metrics: true` to also export two gauges that show when the exporter last read Infrahub successfully:
+
+- `infrahub_exporter_poll_last_success_timestamp_seconds`, with a `kind` label: the Unix time of the last successful poll of each kind.
+- `infrahub_exporter_sd_last_success_timestamp_seconds`, with a `query` label: the Unix time of the last successful refresh of each service discovery query. The exporter refreshes a query only when Prometheus requests its endpoint.
+
+A gauge has no value for a kind or query until its first successful poll or refresh. A poll of a kind whose schema does not exist in Infrahub, for example a misspelled kind, is not a successful poll: the exporter logs an error, exports no metric for the kind, and does not update its gauge. An alert rule can compare a gauge with `time()`, for example `time() - infrahub_exporter_poll_last_success_timestamp_seconds > 600`.
+
+The metrics endpoint also exports the process and Python runtime metrics of the exporter. It responds even when `enabled` is `false`, but then it exports only those runtime metrics.
+
+Earlier versions ignored `metrics_path` and always used `/metrics`. If your configuration sets `metrics_path`, the endpoint moves to that path: update the scrape configuration of Prometheus, or remove `metrics_path` to keep `/metrics`. The exporter does not start when `metrics_path` does not start with `/`, or when it is `/` or under `/sd/`, because those paths belong to the health check and to service discovery. It also does not start when `metrics_path` is `/docs`, `/docs/oauth2-redirect`, `/redoc` or `/openapi.json`, because the HTTP server serves its API documentation at those paths.
 
 And in your Prometheus :
 
@@ -107,6 +124,10 @@ service_discovery:
         "platform": "platform.node.name.value"
 ```
 
+The exporter takes the name of each query from its file name without the extension: `./queries/devices.gql` gives the endpoint `/sd/devices`. The exporter does not start when two queries have the same file name, for example `site-a/devices.gql` and `site-b/devices.gql`, and the error names the duplicated name. Earlier versions started, but served only the first of the two queries.
+
+When `target_field` or a label mapping ends at an attribute that has no value, the exporter treats the value as missing: it leaves out the node when the target has no value, and leaves out the label when a label has no value. Earlier versions used the text `None` as the value.
+
 This section ensures Prometheus can automatically discover and scrape dynamic targets managed by Infrahub.
 To integrate it with your monitoring stack, add this section in your Prometheus configuration:
 
@@ -117,3 +138,12 @@ scrape_configs:
       - url: http://infrahub-exporter:8001/sd/devices
         refresh_interval: 60s
 ```
+
+### When Infrahub is unavailable
+
+The exporter refreshes each query at most once per `refresh_interval_seconds`. A refresh fails when the query file cannot be read, when the GraphQL query returns an error, or when an error occurs while the exporter builds targets from the response. When a refresh fails, the exporter does the following:
+
+- If an earlier refresh of the query succeeded, it returns the targets from that refresh with HTTP 200 and logs a warning that states their age. It keeps doing so until a refresh succeeds.
+- If no refresh of the query has succeeded since the exporter started, it returns HTTP 503. According to the [Prometheus HTTP SD documentation](https://prometheus.io/docs/prometheus/latest/http_sd/), Prometheus keeps its current targets list when an error occurs while it fetches an updated list.
+
+The exporter does not cache a failed refresh, so the next request from Prometheus queries Infrahub again. A query that matches no nodes is a successful refresh and returns an empty list.
