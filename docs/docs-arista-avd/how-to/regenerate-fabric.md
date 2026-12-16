@@ -7,42 +7,36 @@ sidebar_position: 4
 
 # Regenerate a fabric
 
-The Fabric Design page in the service portal is the interactive view of a fabric. From it you can inspect the topology and cabling, see fabric settings and EVPN tenants, and trigger a full regeneration of the fabric — devices, cabling, hostvars, and structured configs — from a single button.
+The Fabric Design page in the service portal is the interactive view of a fabric. From it you can inspect the topology and cabling, see fabric settings and EVPN tenants, and request regeneration of the fabric, including its devices, cabling, hostvars, and structured configs.
 
 ## Open the fabric design page
 
-Navigate to **`http://localhost:8501`** on a local stack. In the [public sandbox](../public-sandbox.md), open the [Service Catalog](https://portal-demo-arista-avd.opsmill.app) instead. From the sidebar, open **Fabric View** (the page title is **Fabric Design View**).
+Navigate to **`http://localhost:8501`** on a local stack. In the [public sandbox](../public-sandbox.md), open the [Service Catalog](https://portal-demo-arista-avd.opsmill.app) instead. On Home, select **Explore fabric**, or select **Fabric Design** in the sidebar.
 
 ## Pick branch and fabric
 
-- **Select Branch** (sidebar dropdown) — choose which Infrahub branch to view. For inspection, any branch is fine. For regeneration, use a non-default branch so the change is isolated and reviewable.
-- **Select Fabric** (main area) — choose the fabric to view, for example, `Fabric-L3LS-MultiPod-A`.
+Select **Viewing branch** in the sidebar and choose a **Fabric**. To inspect a proposed change, select its branch. To start a new regeneration, select the default branch so the portal can create a change branch from it.
 
-## Tabs
+## Explore the fabric
 
-The page has four tabs:
-
-| Tab | What it shows |
-|-----|---------------|
-| **Design Topology** | Hierarchical view of the fabric: pods, racks, devices. Useful to confirm the shape of the fabric before generating. |
-| **Cabling Topology** | Physical cabling map — every link between devices. Useful to spot missing or misrouted cabling. |
-| **Fabric Settings** | Underlay/overlay protocols, MTU, spanning-tree configuration. |
-| **EVPN Tenants** | Tenants associated with the fabric, their VRFs, SVIs, and L2 VLANs. |
+| View | What it shows |
+|------|---------------|
+| **Design topology** | Planned fabric hierarchy, including pods and racks. |
+| **Cabling topology** | Physical links between devices. |
+| **Fabric settings** | Underlay and overlay protocols, MTU, and spanning-tree configuration. |
+| **EVPN tenants** | Associated tenants, their VRFs and SVIs, and their L2 VLANs. |
 
 ## Regenerate the fabric
 
-In the **Generate Fabric** section (typically above the tabs or in a side panel depending on your window size):
+1. Open **Regenerate fabric** and confirm the fabric name.
+2. Accept or edit the **Change branch prefix**. The portal adds a unique suffix.
+3. Select **Request regeneration**.
 
-1. Accept the auto-generated **Branch name** (format `generate-<fabric-name>-<timestamp>`) or edit it.
-2. Click the **Generate** button (primary-styled).
-
-The portal triggers the full generator chain — `generate-fabric` → `generate-pod` → `generate-rack` → `generate-avd-device-hostvar` → `generate-avd-device-structured-config` — on the named branch.
-
-While the chain runs, the portal shows progress. The full run typically takes a few minutes for a small fabric; longer for fabrics with many pods and racks.
+The portal creates the change branch, starts the fabric generator, and opens a proposed change. Infrahub runs the remaining generators for pods, racks, hostvars, and structured configs. Check the task status before reviewing the generated output.
 
 ## What you get
 
-When the run finishes, the portal creates a proposed change. Click **View Proposed Change** to review:
+When generation finishes, select **Review proposed change** to inspect the output in Infrahub:
 
 - New or updated devices (if the fabric had none, or if pods/racks have been added since the last generation).
 - Updated cabling (if cabling changed).
@@ -58,11 +52,11 @@ Review and merge as usual.
 
 ## Inspecting without regenerating
 
-You don't need to regenerate to browse. Pick a branch and fabric and switch between the four tabs to answer questions like:
+You don't need to regenerate to browse. Pick a branch and fabric and switch between views to answer questions like:
 
-- "Is `Fabric-L3LS-MultiPod-A` cabled consistently across pods?" → **Cabling Topology**.
-- "Which tenants are on `Fabric-L3LS-MultiPod-B`?" → **EVPN Tenants**.
-- "What MTU is configured for the underlay?" → **Fabric Settings**.
+- "Is `Fabric-L3LS-MultiPod-A` cabled consistently across pods?" → **Cabling topology**.
+- "Which tenants are on `Fabric-L3LS-MultiPod-B`?" → **EVPN tenants**.
+- "What MTU is configured for the underlay?" → **Fabric settings**.
 
 ## If the service portal is unavailable
 

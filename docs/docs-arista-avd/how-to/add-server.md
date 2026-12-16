@@ -24,25 +24,25 @@ Navigate to **`http://localhost:8501`** on a local stack. In the [public sandbox
 | Field | Description |
 |-------|-------------|
 | **Server Name** | Hostname for the new server, for example, `compute-pod-a2-3-1`. |
-| **Rack** | Dropdown of compute racks only (racks with `rack_type = "compute"`). Shown as `<rack-name> (<pod-name>)`. |
+| **Rack** | Dropdown of racks with `rack_type = "compute"`. Shown as `<rack-name> (<pod-name>)`. |
 | **Server Template** | Dropdown of available `TemplateComputePhysicalServer` templates. Determines the server's interface count, role, and other defaults. |
 
-The branch used for the change is shown in the sidebar under **Select Branch**. By default it's `main`; use the **Create branch** link in the sidebar to create and select a new branch first if you want the change isolated.
+The form shows the default branch, which supplies the rack and template options. After submission, the portal creates a separate change branch.
 
 ## Submit
 
 Click **Add Server**. The portal performs:
 
-1. **Create branch** named `add-server-<server-name>` (if you weren't already on a non-default branch).
+1. **Create a branch** named `add-server-<server-name>` from the default branch.
 2. **Create the server** (`ComputePhysicalServer`) in the chosen rack, using the template's interface layout and marking status `provisioning`.
 3. **Create the server as a member of the `servers` group** — this triggers the server-cabling generator and the AVD cascade.
-4. **Wait ~60 seconds** for the generator chain to run: server cabling, hostvar regeneration, and structured config updates for the affected leaf switches.
-5. **Create a proposed change** summarising the new server.
+4. **Create a proposed change** summarising the new server.
 
-You'll see two buttons:
+The result provides three links.
 
 - **View Server** — opens the new `ComputePhysicalServer` object in Infrahub.
 - **View Proposed Change** — opens the proposed change.
+- **Track request** — shows server cabling, AVD generation, checks, and review status.
 
 ## Review and merge
 
@@ -72,9 +72,9 @@ For a newly added server, the generator:
 
 The resulting hostvars include `port_channel.channel_id` for switch-side server LAGs, so PyAVD receives the explicit Port-Channel ID from Infrahub. For bonded servers, VLAN mode and VLAN lists are derived from the logical Bond or Port-Channel VLAN relationships, not from member Ethernet ports.
 
-## If the wait times out
+## If updated configs are missing
 
-The portal waits a fixed 60 seconds for the generator chain to finish. On a busy machine the chain can take longer. If the proposed change shows no updated device configs:
+Server cabling and AVD generation run in Infrahub after submission. Select **Track request** to follow the runs before checking the updated device configs. If an expected run is missing or the proposed change has no updated device configs after generation, inspect the tasks in Infrahub.
 
 1. Open the proposed change's branch in the Infrahub UI.
 2. Navigate to **Actions → Tasks** and check the status of the hostvar and structured-config generator runs.

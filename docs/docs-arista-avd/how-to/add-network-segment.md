@@ -7,7 +7,7 @@ sidebar_position: 1
 
 # Add a network segment
 
-Creates a new EVPN network segment — a VRF, a VLAN, and an SVI — on a target fabric. The workflow runs on its own branch, regenerates hostvars and structured configs, and opens a proposed change for review.
+Add a VLAN and SVI under an existing or new VRF for an EVPN tenant. The portal creates a branch from the default branch and opens a proposed change for review.
 
 Prerequisites:
 
@@ -19,41 +19,21 @@ Prerequisites:
 
 Navigate to **`http://localhost:8501`** on a local stack. In the [public sandbox](../public-sandbox.md), open the [Service Catalog](https://portal-demo-arista-avd.opsmill.app) instead. From the sidebar, open **Add Network Segment**.
 
-## Fill the form
+## Review and submit the request
 
-The form has two columns:
-
-| Left column | Right column |
-|-------------|--------------|
-| **Segment Name** — free text, for example, `web-services` | **VRF Name** — free text; leave blank to reuse an existing VRF |
-| **Tenant** — dropdown of existing EVPN tenants | **VRF VNI** — number (1–16777215), default `100` |
-| **VLAN ID** — number (1–4094), default `100` | **L2 Domain** — dropdown of available L2 domains |
-| **Gateway IP (CIDR)** — for example, `10.10.100.1/24` | **Target Fabric** — dropdown of fabrics |
-
-All fields are required except VRF Name (blank = use existing VRF, see below).
-
-## Submit
-
-Click **Create Network Segment**. The portal performs these steps in order, showing progress:
-
-1. **Create branch** named `add-segment-<segment-name>`.
-2. **Create the VLAN** (`IpamVLAN`) on the chosen L2 domain.
-3. **Create the VRF** (`IpamVRF`) under the chosen tenant — only if you filled in VRF Name.
-4. **Create the SVI** (`EvpnSvi`) linking the VLAN to the VRF with the specified gateway.
-5. **Run the AVD pipeline** — hostvars and structured configs regenerate for affected devices. This can take a few minutes.
-6. **Create a proposed change** summarising the segment.
-
-When complete, you'll see a **View Proposed Change** button — click it to open the proposed change in the Infrahub UI.
-
-:::note
-If you left **VRF Name** blank, the SVI step is skipped and a warning is shown. You'll need to link the VLAN to an existing VRF manually in the Infrahub UI before the segment is usable.
-:::
+1. Select the **Fabric** and **EVPN tenant**. If the tenant is shared across fabrics, the review shows each fabric in scope.
+2. Enter a **Segment name**, **VLAN ID**, and an IPv4 **Gateway IP (CIDR)**, such as `10.10.100.1/24`. Select the **Layer 2 domain** for the VLAN.
+3. Choose **Use existing VRF** and select a VRF in the tenant, or choose **Create VRF** and enter its name and VNI.
+4. Select **Review change**. Check the VLAN, gateway, VRF, and branch information. Select **Edit details** to make corrections.
+5. Select **Create proposed change**. The portal creates the VLAN and SVI on the new branch, adds a VRF if requested, and starts AVD generation.
+6. The portal opens **Requests**. Follow the AVD generator runs, proposed change checks, and review status there. The detail page refreshes automatically and can be reopened from **Requests** in the sidebar.
+7. Select **Open proposed change** to inspect the config diff and review the change in Infrahub. If a run needs attention, expand **Infrahub task details** to find its task ID.
 
 ## Review and merge
 
 In the proposed change:
 
-1. Inspect the **Data** tab — see the three new objects (VLAN, VRF, SVI).
+1. Inspect the **Data** tab — check the VLAN and SVI, plus the VRF if you created one.
 2. Inspect the **Artifacts** tab — the AVD EOS configurations for devices on the target fabric should have updated to include the new VLAN, VRF, and SVI.
 3. Approve and **Merge** when the updated configs look correct.
 
