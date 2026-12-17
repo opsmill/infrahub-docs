@@ -104,8 +104,9 @@ INFO[0012] Collecting message-queue status...
 INFO[0013] Collecting cache status...
 INFO[0014] Collecting task-manager state...
 INFO[0016] Collecting server info...
-INFO[0017] Collecting container metrics...
-INFO[0018] Creating compressed archive...
+INFO[0017] Collecting telemetry...
+INFO[0018] Collecting container metrics...
+INFO[0019] Creating compressed archive...
 INFO[0021] Bundle created: infrahub_bundles/support_bundle_20260702_141530.tar.gz
 ```
 
@@ -150,6 +151,7 @@ The manifest records what was attempted and what succeeded:
     {"name": "logs/infrahub-server", "status": "success"},
     {"name": "logs/task-worker", "status": "success"},
     {"name": "cache-status", "status": "failed", "reason": "container not running"},
+    {"name": "telemetry", "status": "success"},
     {"name": "benchmark", "status": "skipped", "reason": "not requested"}
   ]
 }
@@ -167,13 +169,14 @@ The bundle layout is identical on Docker Compose and Kubernetes. Inside the arch
 - `task-worker/` - Task worker state, one directory per replica
 - `task-manager/` - Work pools, work queues, recent flow runs, the pending and running flow and task runs, events, and automations
 - `server/` - Version, installed packages, API information, configuration, schema, worker schema-sync status (`infrahub_status.json`), environment variables
+- `telemetry/` - Infrahub product-telemetry snapshots (`telemetry-export.json`), by default from the current day and the 30 days before it, exported with `infrahubctl telemetry export`
 - `metrics/` - Container resource metrics
 - `traces/` - Traces of slow requests, one OTLP JSON file per trace, slowest first (only with `--include-traces`)
 
-Each file holds the output of the command that produced it and nothing else, so a `.json` file always parses. When a command fails, its file is absent and a sibling `<name>.err.txt` records what ran, how it failed, and what the command reported — for example `task-manager/flow-runs.err.txt` in place of `flow-runs.json`. The manifest lists the same failure as a reason on the collector.
+Each file holds the output of the command that produced it and nothing else, so a `.json` file always parses. When a command fails, its file is absent and a sibling `<name>.err.txt` records what ran, how it failed, and what the command reported — for example `task-manager/flow-runs.err.txt` in place of `flow-runs.json`. The manifest lists the same failure as a reason on the collector. The telemetry collector records a failed export as `skipped` rather than `failed`, as described in [Change the telemetry time window](#change-the-telemetry-time-window).
 
 :::warning Review before sharing
-Masking is based on key names: environment variables and configuration keys containing `password`, `secret`, `token`, or `key` are replaced with `********` before they are written to the bundle. Secrets stored under other key names are not detected. Service logs are collected as-is, and database query logs (`--include-queries`) can contain customer data. Review the bundle contents before sharing.
+Masking is based on key names: environment variables and configuration keys containing `password`, `secret`, `token`, or `key` are replaced with `********` before they are written to the bundle. Secrets stored under other key names are not detected. Service logs are collected as-is, and database query logs (`--include-queries`) can contain customer data. The telemetry export is written without masking; see [what it contains](./index.mdx#review-before-sharing). Review the bundle contents before sharing.
 :::
 
 ## Step 5: Share the bundle with support
@@ -283,6 +286,36 @@ Without the variable, the collector asks for the token in a terminal; leave the 
 :::note
 Tempo can take about a minute before a new trace appears in its search. If you create the bundle right after the slowness, wait a minute first.
 :::
+
+### Change the telemetry time window
+
+When your Infrahub database stores product-telemetry snapshots, the bundle includes them in `telemetry/telemetry-export.json`. The collector runs `infrahubctl telemetry export` in a `task-worker` container. By default, it exports the snapshots created from 00:00 UTC on the date 30 days before the run until the run itself, which covers the current day and the 30 days before it. To export a different number of days:
+
+```bash
+# Export 90 days of telemetry snapshots
+infrahub-collect create --telemetry-days=90
+
+# Or via environment variable
+export INFRAHUB_TELEMETRY_DAYS=90
+infrahub-collect create
+```
+
+The value must be a positive integer. For `0`, a negative number, or a value that is not a number, `infrahub-collect create` exits with an error before it collects anything. No flag removes the telemetry export from the bundle.
+
+The manifest records the `telemetry` collector as `skipped`, and the bundle has no `telemetry-export.json`, in these cases:
+
+- The deployment has no `task-worker` container. The reason is `service not deployed`.
+- `infrahubctl telemetry export` exits with an error. The reason quotes the error, and `telemetry/telemetry-export.err.txt` records the command, the error, and what `infrahubctl` printed. The export fails, for example, when:
+  - No snapshots exist in the time window. The reason is `no telemetry snapshots found in the requested window`.
+  - The deployment runs an Infrahub version earlier than 1.9.0, which does not store telemetry snapshots.
+  - `infrahubctl` cannot reach the Infrahub API, for example because `infrahub-server` is down.
+  - The API token configured in the `task-worker` container belongs to an account without the `READ_TELEMETRY` global permission.
+  - The export does not finish within 5 minutes.
+
+The manifest records the `telemetry` collector as `failed` in these cases:
+
+- `infrahub-collect` cannot run commands in the `task-worker` container, for example because the Kubernetes API server refuses `pods/exec` or the container is stopped. Before the export, `infrahub-collect` runs `true` in the container to check this, and it runs no export when the check fails. The reason starts with `cannot run commands in the task-worker container` and includes the error that `kubectl` or `docker` reported. When the check does not finish within 60 seconds, the reason is `timed out after 60s`.
+- The export succeeded, but its file could not be copied into the bundle. The reason starts with `failed to copy telemetry export from task-worker`.
 
 ### Run a performance benchmark
 

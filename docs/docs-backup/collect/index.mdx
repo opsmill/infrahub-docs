@@ -2,7 +2,7 @@
 title: Infrahub Collect
 ---
 
-Use Infrahub Collect to gather everything OpsMill support needs to investigate an issue — service logs, diagnostic status, configuration, and metrics — into a single local archive. Run it when support asks for logs, or to attach diagnostic data to a support request. The same command produces the same bundle on Docker Compose and Kubernetes.
+Use Infrahub Collect to gather everything OpsMill support needs to investigate an issue — service logs, diagnostic status, configuration, Infrahub product telemetry (the daily usage snapshots that Infrahub stores in its own database, described in [Review before sharing](#review-before-sharing)), and metrics — into a single local archive. Run it when support asks for logs, or to attach diagnostic data to a support request. The same command produces the same bundle on Docker Compose and Kubernetes.
 
 ## What a collection changes in your deployment
 
@@ -11,7 +11,7 @@ A default collection, without `--benchmark` or `--include-backup`, reads logs an
 A default collection writes two temporary files inside a container. When the collector that wrote a file finishes, including when that collector fails, `infrahub-collect` runs `rm -f` in the container to delete the file:
 
 - `/tmp/infrahubops_collect_prefect_events.py` in a `task-worker` container, or in the `task-manager` container when no task worker runs. This is a script that reads recent Prefect events, because the Prefect CLI has no command that prints events and exits.
-- `/tmp/infrahubops_telemetry_export.json` in a `task-worker` container. `infrahubctl telemetry export` writes this file, and `infrahub-collect` copies it into the bundle.
+- `/tmp/infrahubops_telemetry_export_<random>.json` in a `task-worker` container. `<random>` is a random string of lowercase letters and digits that differs on each run, so two collections against the same deployment at the same time do not overwrite or delete each other's file. `infrahubctl telemetry export` writes this file, and `infrahub-collect` copies it into the bundle.
 
 If `rm -f` fails, `infrahub-collect` prints a warning that names the file and the service, the collection continues, and the file remains in the container. Delete the file by hand.
 
@@ -41,6 +41,7 @@ Each bundle is a single `tar.gz` archive. Inside, every file lives under a top-l
 | Task worker | Prefect worker state, one directory per replica |
 | Task manager | Work pools, work queues, recent flow runs, the pending and running flow and task runs, events, and automations |
 | Server | Version, installed packages, API information, configuration, schema, and masked environment variables |
+| Telemetry | The Infrahub product-telemetry snapshots stored in your Infrahub database, by default from the current day and the 30 days before it (`--telemetry-days`); absent when the deployment has no snapshots in that window |
 | Metrics | Container resource usage |
 | Backup (opt-in) | A standalone backup produced by the standard backup behavior and referenced in the manifest, not embedded in the archive (`--include-backup`) |
 | Benchmark (opt-in) | Host resource benchmark results (`--benchmark`) |
@@ -50,3 +51,18 @@ The layout is identical on Docker Compose and Kubernetes. A deployment has a `me
 ## Review before sharing
 
 Masking is based on key names: environment variables and configuration keys containing `password`, `secret`, `token`, or `key` are replaced with `********` before they are written to the bundle. Secrets stored under other key names are not detected. Service logs are collected as-is, and database query logs (`--include-queries`) can contain customer data. Review the bundle contents before sharing it.
+
+The telemetry export, `telemetry/telemetry-export.json`, is written exactly as `infrahubctl telemetry export` returns it, without masking. It holds the daily snapshots that Infrahub stores in its own database. Infrahub stores these snapshots even when reporting to OpsMill is turned off with `INFRAHUB_TELEMETRY_OPTOUT`, so bundles from opted-out deployments also contain them. Each snapshot records:
+
+- The snapshot's identifier, type, payload format, and the time Infrahub created it
+- The Infrahub version and the deployment identifier
+- A SHA-256 checksum that Infrahub stores to verify the snapshot's integrity
+- Whether Infrahub sent the snapshot to OpsMill
+- The telemetry payload, which the Infrahub documentation describes as anonymous usage data with no personally identifiable information:
+  - The Infrahub version, the deployment type, and the platform: Python version, operating system, and CPU architecture
+  - Counters about the graph, schema, and features in use
+  - Counts of active accounts, account groups, and open branches
+  - Database, worker, and infrastructure statistics
+  - Activity over the previous day, such as logins, validation checks, artifact generation, branch operations, and webhook deliveries
+
+See [What telemetry does Infrahub send?](https://docs.infrahub.app/faq#what-telemetry-does-infrahub-send) and [Local telemetry storage](https://docs.infrahub.app/deploy-manage/run-observe/telemetry) in the Infrahub documentation. That description covers the telemetry export only: Infrahub Collect does not anonymize the logs, schema, or configuration in the rest of the bundle.
