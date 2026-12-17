@@ -376,7 +376,7 @@ A single archive named `support_bundle_<timestamp>.tar.gz` in the output directo
 |-----------|-----------------|
 | Service logs | Container logs for every Infrahub service, all replicas, plus previous-container logs for restarted pods |
 | Database logs | Neo4j server logs (`neo4j.log`, `debug.log`); full log directory with `--include-queries` |
-| Message-queue status | RabbitMQ queues, exchanges, bindings, connections, channels, and status |
+| Message-queue status | RabbitMQ queues, exchanges, bindings, connections, channels, and status, from the `message-queue` service |
 | Cache status | Redis info, client list, configuration, slow log, and database size |
 | Task-worker state | Prefect worker status, one directory per replica |
 | Task-manager state | Work pools, work queues, recent flow runs, events, and automations |
@@ -385,6 +385,8 @@ A single archive named `support_bundle_<timestamp>.tar.gz` in the output directo
 | Backup (opt-in) | Backup produced by the standard backup behavior (`--include-backup`) |
 | Benchmark (opt-in) | OpsMill benchmark results (`--benchmark`) |
 | Traces (opt-in) | Traces of slow requests from Tempo, with personal data removed, and the trace sampling ratio (`--include-traces`) |
+
+A deployment has a `message-queue` service only when Infrahub uses the RabbitMQ message bus driver, which is the default. On a deployment without it, the manifest records the message-queue status and log collectors as `skipped` with the reason `service not deployed`.
 
 ### Environment and utility commands
 

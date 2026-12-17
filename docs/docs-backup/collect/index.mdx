@@ -22,7 +22,7 @@ Each bundle is a single `tar.gz` archive. Inside, every file lives under a top-l
 |---|---|
 | Service logs | Container logs for every service and replica, plus previous-container logs for restarted pods |
 | Database | Neo4j server logs (full log directory with `--include-queries`) |
-| Message queue | RabbitMQ queues, exchanges, bindings, connections, and status |
+| Message queue | RabbitMQ queues, exchanges, bindings, connections, and status, from the `message-queue` service |
 | Cache | Redis info, client list, configuration, and slow log |
 | Task worker | Prefect worker state, one directory per replica |
 | Task manager | Work pools, work queues, recent flow runs, the pending and running flow and task runs, events, and automations |
@@ -31,7 +31,7 @@ Each bundle is a single `tar.gz` archive. Inside, every file lives under a top-l
 | Backup (opt-in) | A standalone backup produced by the standard backup behavior and referenced in the manifest, not embedded in the archive (`--include-backup`) |
 | Benchmark (opt-in) | Host resource benchmark results (`--benchmark`) |
 
-The layout is identical on Docker Compose and Kubernetes.
+The layout is identical on Docker Compose and Kubernetes. A deployment has a `message-queue` service only when Infrahub uses the RabbitMQ message bus driver, which is the default; on a deployment without it, the manifest records the message queue collector as `skipped`.
 
 ## Review before sharing
 
