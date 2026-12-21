@@ -272,3 +272,60 @@ body {
 [data-theme='dark'] .kapa-launcher:hover {
   background-color: #557cb9;
 }
+
+/*
+ * Navbar search button that opens the Kapa modal on its search tab
+ * (rendered by src/theme/SearchBar/index.tsx when USE_KAPA_SEARCH is true).
+ * Styled after the familiar DocSearch navbar button.
+ */
+.kapa-search-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 20px;
+  background-color: var(--ifm-background-color);
+  color: var(--ifm-color-emphasis-600);
+  font-family: var(--ifm-font-family-base);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color var(--ifm-transition-fast), color var(--ifm-transition-fast);
+}
+
+.kapa-search-button:hover,
+.kapa-search-button:focus-visible {
+  border-color: #426db1;
+  color: var(--ifm-font-color-base);
+}
+
+.kapa-search-button__icon {
+  flex-shrink: 0;
+}
+
+.kapa-search-button__kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 5px;
+  background-color: var(--ifm-color-emphasis-100);
+  color: var(--ifm-color-emphasis-600);
+  font-family: var(--ifm-font-family-base);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* Collapse to an icon-only button on narrow screens, like DocSearch does. */
+@media (max-width: 996px) {
+  .kapa-search-button {
+    padding: 0 8px;
+    border: none;
+    background: transparent;
+  }
+
+  .kapa-search-button__label,
+  .kapa-search-button__kbd {
+    display: none;
+  }
+}
+
