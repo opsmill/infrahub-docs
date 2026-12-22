@@ -37,7 +37,7 @@ Each bundle is a single `tar.gz` archive. Inside, every file lives under a top-l
 | Service logs | Container logs for every service and replica, plus previous-container logs for restarted pods |
 | Database | Neo4j server logs (full log directory with `--include-queries`) |
 | Message queue | RabbitMQ queues, exchanges, bindings, connections, and status, from the `message-queue` service |
-| Cache | Redis info, client list, configuration, and slow log |
+| Cache | Valkey or Redis information, client list, configuration, and slow log |
 | Task worker | Prefect worker state, one directory per replica |
 | Task manager | Work pools, work queues, recent flow runs, the pending and running flow and task runs, events, and automations |
 | Server | Version, installed packages, API information, configuration, schema, and masked environment variables |

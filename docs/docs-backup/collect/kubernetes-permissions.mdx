@@ -43,7 +43,7 @@ kubectl 1.31 and later first opens an exec session over the WebSocket protocol, 
 
 - In the `database` container: file copies from the Neo4j log directory, and, with `--include-queries`, `ls` through `sh -c` to list the files in that directory
 - In the `message-queue` container: `rabbitmqctl` list commands, `rabbitmqctl status`, and `rabbitmqctl environment`
-- In the `cache` container: `redis-cli` commands that read server information, clients, configuration, the slow log, and the number of keys
+- In the `cache` container: `redis-cli` commands, which the Valkey image runs with `valkey-cli`, that read server information, clients, configuration, the slow log, and the number of keys
 - In each `task-worker` container: `prefect version`, `prefect config view`, and `prefect work-pool ls`
 - In one `task-worker` container:
   - `printenv INFRAHUB_INTERNAL_ADDRESS`, which reads the address of the Infrahub API
