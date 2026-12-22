@@ -1,34 +1,33 @@
-import React, { useEffect, useState, type ReactElement } from 'react';
+import React, { useContext, useEffect, useState, type ReactElement } from 'react';
 
-// Navbar search button that opens the Kapa modal on its search tab. Kapa
-// serves both keyword search and Ask AI (the floating pill in src/theme/Root.tsx
-// opens the same modal on the AI tab). This replaces Algolia DocSearch.
-
-function openKapaSearch(): void {
-  (window as any).Kapa?.open({ mode: 'search' });
-}
+import { KapaContext } from '../kapa';
 
 export default function SearchBar(): ReactElement {
+  const open = useContext(KapaContext);
   const [isMac, setIsMac] = useState(true);
 
   useEffect(() => {
     setIsMac(/Mac|iPhone|iPad/.test(navigator.platform ?? ''));
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      if (
+        !event.defaultPrevented && !event.shiftKey && !event.altKey &&
+        (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' &&
+        typeof window.Kapa?.open === 'function'
+      ) {
         event.preventDefault();
-        openKapaSearch();
+        open({ mode: 'search' });
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [open]);
 
   return (
     <button
       type="button"
       className="kapa-search-button"
       aria-label="Search the documentation"
-      onClick={openKapaSearch}
+      onClick={() => open({ mode: 'search' })}
     >
       <svg
         className="kapa-search-button__icon"

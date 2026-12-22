@@ -273,11 +273,23 @@ body {
   background-color: #557cb9;
 }
 
-/*
- * Navbar search button that opens the Kapa modal on its search tab
- * (rendered by src/theme/SearchBar/index.tsx when USE_KAPA_SEARCH is true).
- * Styled after the familiar DocSearch navbar button.
- */
+.kapa-status {
+  position: fixed;
+  right: 1rem;
+  bottom: 5rem;
+  z-index: 199;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: min(28rem, calc(100vw - 2rem));
+  padding: 1rem;
+  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-global-radius);
+  box-shadow: var(--ifm-global-shadow-md);
+}
+
+/* Navbar search button rendered by src/theme/SearchBar/index.tsx. */
 .kapa-search-button {
   display: flex;
   align-items: center;
@@ -328,4 +340,3 @@ body {
     display: none;
   }
 }
-
