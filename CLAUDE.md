@@ -58,12 +58,17 @@ The sync workflows authenticate with a token secret in the source repository, ei
 - `docs/doc-sources.ts`: each docs section's source repository, branch and content folder (`DOC_SOURCES`), and `editUrlFor()`, which builds the "Edit this page" links
 - `docs/redirects-*.ts`: redirect lists passed to `@docusaurus/plugin-client-redirects`
 - `docs/docs-integrations/` and `docs/sidebars-integrations.ts`: the Integrations overview section
-- `docs/src/pages/`: standalone pages, such as `labs.tsx` (`/labs`), with its data in `docs/src/data/labs.ts`
+- `docs/src/pages/`: standalone pages:
+  - `labs.tsx` (`/labs`), with its data in `docs/src/data/labs.ts`
+  - `search.tsx` (`/search`): opens the Kapa search tab with the `q` query parameter filled in, so that old Algolia search links such as `/search?q=branches` keep working. It is marked `noindex`, so the sitemap leaves it out.
 - `docs/src/components/`: React components, except `ReleaseFeed/`, which is synced from `opsmill/infrahub`
 - `docs/src/theme/`: swizzled Docusaurus theme components:
   - `MDXComponents.js`: adds the Iconify `Icon` component to MDX
   - `NavbarItem/ComponentTypes.tsx`: registers the `custom-githubRepoLink` navbar item
-  - `NotFound/`, `SearchBar/` and `Tabs/`
+  - `Root.tsx`: wraps every page; renders the floating Ask AI button and the message shown while the Kapa widget loads or after it fails to load
+  - `SearchBar/`: the navbar search button and the Cmd/Ctrl+K shortcut, which open the Kapa search tab
+  - `NotFound/` and `Tabs/`
+  - `kapa.ts`: not a theme component. `useKapaLauncher()` and `KapaContext` open the Kapa widget and wait up to five seconds for its script to load.
 - `docs/src/css/custom.css`: site styling, including the navbar GitHub and Discord icons
 - `docs/globalVars.js`: variables available in Markdown (`base_url: 'RELATIVE'`)
 - `scripts/setup-docs-repo.py` and `scripts/templates/`: setup tooling for a new documentation section

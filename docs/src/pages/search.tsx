@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, type ReactElement } from 'react';
+import Head from '@docusaurus/Head';
 import { useLocation } from '@docusaurus/router';
 import Layout from '@theme/Layout';
 import { KapaContext } from '../theme/kapa';
@@ -15,6 +16,10 @@ export default function SearchPage(): ReactElement {
 
   return (
     <Layout title="Search the documentation">
+      {/* The page has no content of its own: keep it out of search engines and the sitemap. */}
+      <Head>
+        <meta name="robots" content="noindex, follow" />
+      </Head>
       <main className="container margin-vert--lg">
         <h1>Search the documentation</h1>
         <button
