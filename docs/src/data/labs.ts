@@ -220,8 +220,7 @@ export const labs: Lab[] = [
   // Written from the track.yml and challenge assignments in
   // opsmill/infrahub-instruqt PR #103. Durations are the sum of the challenge
   // time limits. The track.yml time limit (120 minutes) is the sandbox limit,
-  // not the expected time. Add each `inviteUrl` once the tracks are live on
-  // Instruqt.
+  // not the expected time.
   {
     id: 'git-read-only',
     title: 'Infrahub Git Integration 1: Read-Only Repository',
@@ -231,6 +230,7 @@ export const labs: Lab[] = [
     level: 'Intermediate',
     topics: ['automation', 'config-rendering'],
     trackUrl: `${INSTRUQT_TRACKS}/infrahub-git-read-only`,
+    inviteUrl: 'https://play.instruqt.com/opsmill/invite/hyaavtcvigxk',
     overview:
       'The first lab of the Infrahub Git integration series, on the OtterNet network of three sites and 14 devices. You connect the Git repository to Infrahub as a read-only repository that follows the Git branch develop. You then add a syslog server to each site on a Git feature branch, and render it in the router configurations. A read-only repository imports nothing until you ask: you change its ref on an Infrahub branch, or click Import latest commit. The change passes two reviews: a pull request in Git and a Proposed Change in Infrahub.',
     whatYouWillLearn: [
@@ -253,6 +253,7 @@ export const labs: Lab[] = [
     level: 'Intermediate',
     topics: ['automation', 'config-rendering'],
     trackUrl: `${INSTRUQT_TRACKS}/infrahub-git-read-write`,
+    inviteUrl: 'https://play.instruqt.com/opsmill/invite/fnxocaxjdoej',
     overview:
       'The second lab of the Infrahub Git integration series. It starts where the first lab ends, so you can also start here. The repository is now a read-write repository. You add an NTP pool to each site on a Git feature branch. Infrahub creates the Infrahub branch and imports every push, for each Git branch that matches its import filter. You iterate in an open Proposed Change and merge it in Infrahub only. Infrahub then pushes the merge to Git. The lab ends with a comparison of the read-only and read-write cycles.',
     whatYouWillLearn: [
@@ -275,6 +276,7 @@ export const labs: Lab[] = [
     level: 'Intermediate',
     topics: ['automation'],
     trackUrl: `${INSTRUQT_TRACKS}/infrahub-git-promotion`,
+    inviteUrl: 'https://play.instruqt.com/opsmill/invite/wsfxd4skwix5',
     overview:
       'The closing lab of the Infrahub Git integration series. It starts where the second lab ends, so you can also start here. You work with two Infrahub instances that share one Git repository. Infrahub Dev follows Git develop and imports feature branches. Infrahub Prod follows Git production and imports promotion branches. You create one promotion branch in Git from develop, which carries three features. Only Infrahub Prod imports it. You review the schema, files, data and router configurations in one Proposed Change on Infrahub Prod, and merge it.',
     whatYouWillLearn: [
